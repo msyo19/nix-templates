@@ -160,7 +160,7 @@
         in {
           # Shell de desarrollo general
           default = pkgs.mkShell {
-            packages = with pkgs; [
+            buildInputs = with pkgs; [
               git
               nix
               nixpkgs-fmt

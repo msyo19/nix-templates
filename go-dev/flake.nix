@@ -16,114 +16,231 @@
             inherit system;
             config = { allowUnfree = true; };
           };
+        in {
+          default = pkgs.mkShell {
+                         buildInputs = with pkgs; [
+               go
+               gopls
+               delve
+               golangci-lint
+               air
+                               zsh
+                starship
+               micro
+               tmux
+               direnv
+               bat
+               fzf
+               zoxide
+               eza
+               ripgrep
+               git
+               jq
+               yq
+               httpie
+                               # NerdFonts para iconos
+                pkgs.nerd-fonts.jetbrains-mono
+                pkgs.nerd-fonts.fira-code
+                pkgs.nerd-fonts.hack
+             ];
 
-          # Plugins Zsh
-          zshPlugins = with pkgs; [
-            zsh-autosuggestions
-            zsh-syntax-highlighting
-          ];
+            shellHook = ''
+              # Configuración específica para Go
+              export GOPATH="$HOME/go"
+              export GOROOT="${pkgs.go}/share/go"
+              export PATH="$GOPATH/bin:$PATH"
+              export GO111MODULE=on
+              export GOPROXY=direct
+              
+                             # Configurar shell y herramientas
+               
+                                              # Configurar NerdFonts para iconos
+               export FONTCONFIG_PATH="${pkgs.nerd-fonts.jetbrains-mono}/etc/fonts:${pkgs.nerd-fonts.fira-code}/etc/fonts:${pkgs.nerd-fonts.hack}/etc/fonts"
+               
+               # Configuración adicional para macOS
+               if [[ "$OSTYPE" == "darwin"* ]]; then
+                 export FONTCONFIG_FILE="${pkgs.fontconfig}/etc/fonts/fonts.conf"
+                 export DYLD_LIBRARY_PATH="${pkgs.fontconfig}/lib:$DYLD_LIBRARY_PATH"
+               fi
 
-          # Herramientas específicas para Go
-          goTools = with pkgs; [
-            # Go y herramientas de desarrollo
-            go gopls delve
-            goreleaser
-            golangci-lint
-            go-tools
-            
-            # Herramientas adicionales para Go
-            air  # Hot reload para Go
-            richgo  # Test runner con colores
-            gomodifytags  # Modificar tags de structs
-            gotests  # Generar tests
-            mockgen  # Generar mocks
-          ];
+              # Configurar Starship con tema personalizado
+              export STARSHIP_CONFIG="$HOME/.config/starship.toml"
+              mkdir -p "$HOME/.config"
+              
+              # Crear configuración de Starship
+              cat > "$STARSHIP_CONFIG" << 'EOF'
+ # Configuración de Starship para desarrollo Go
+ format = """
+ $username\
+ $hostname\
+ $git_branch\
+ $git_status\
+ $custom\
+ $status\
+ $character"""
 
-          # Herramientas de terminal y desarrollo
-          myTools = with pkgs; [
-            # Shell y prompt
-            zsh starship oh-my-zsh
+# Símbolo de usuario
+[username]
+style_user = "bold green"
+format = "[$user]($style_user)@"
+disabled = false
+show_always = true
 
-            # Terminal utilities
-            micro tmux direnv bat fzf zoxide eza ripgrep
+ [hostname]
+ style = "cyan"
+ ssh_only = false
+ format = "[$hostname]($style) "
 
-            # DevOps / Sysadmin
-            git jq yq httpie
+# Git
+[git_branch]
+symbol = "🌿 "
+style = "magenta"
+format = "[$symbol$branch]($style) "
 
-            # Herramientas Go
-            goTools
-          ] ++ zshPlugins;
+[git_status]
+style = "red"
+              format = "([$all_status$ahead_behind]($style) )"
+conflicted = "⚡"
+ahead = "⇡$${count}"
+behind = "⇣$${count}"
+diverged = "⇕⇡$${ahead_count}⇣$${behind_count}"
+up_to_date = "✓"
+untracked = "?"
+stashed = "≡"
+modified = "!"
+staged = "+"
+renamed = "»"
+deleted = "✘"
 
-        in
-        pkgs.mkShell {
-          packages = myTools;
+# Módulo Go personalizado
+[custom.go]
+command = "go version 2>/dev/null | cut -d' ' -f3 | sed 's/go//'"
+when = "command -v go"
+style = "bold blue"
+format = "🐹 v$output "
 
-          shellHook = ''
-            # -----------------------------------------------
-            # Configuración específica para Go
-            # -----------------------------------------------
-            export GOPATH="$HOME/go"
-            export GOROOT="${pkgs.go}/share/go"
-            export PATH="$GOPATH/bin:$PATH"
-            
-            # Configurar Go modules
-            export GO111MODULE=on
-            export GOPROXY=direct
-            
-            # -----------------------------------------------
-            # Starship + Zsh Plugins
-            # -----------------------------------------------
-            export ZSH=${pkgs.oh-my-zsh}/share/oh-my-zsh
-            ZSH_CUSTOM="$ZSH/custom"
 
-            if [ -n "$ZSH_VERSION" ]; then
-              eval "$(starship init zsh)"
-              eval "$(zoxide init zsh)"
-              eval "$(direnv hook zsh)"
 
-              # Plugins
-              source ${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-              source ${pkgs.zsh-syntax-highlighting}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-            fi
+# Estado del último comando
+[status]
+format = "[$symbol$status]($style) "
+style = "red"
+disabled = false
 
-            # -----------------------------------------------
-            # Alias específicos para Go
-            # -----------------------------------------------
-            alias ls='eza --icons -lah'
-            alias cat='bat'
-            alias v='micro'
-            alias e='micro'
-            alias nano='micro'
-            alias rg='rg --json'
-            
-            # Alias para Go
-            alias gb='go build'
-            alias gr='go run'
-            alias gt='go test'
-            alias gtv='go test -v'
-            alias gtc='go test -cover'
-            alias gtm='go test -v -run'
-            alias goc='go clean'
-            alias gom='go mod'
-            alias gog='go get'
-            alias goi='go install'
-            alias gow='go work'
-            
-            # Alias para herramientas Go
-            alias air='air'
-            alias richgo='richgo'
-            alias golint='golangci-lint run'
+# Símbolo principal del prompt
+[character]
+success_symbol = "[➜](green)"
+error_symbol = "[✗](red)"
+format = "$symbol "
+EOF
 
-            # Mensaje de bienvenida
-            echo -e "\n${pkgs.lib.terminal.green}¡Bienvenido a tu entorno de desarrollo Go con Nix! 🚀${pkgs.lib.terminal.normal}"
-            echo -e "Herramientas Go listas: go, gopls, delve, air, golangci-lint y más.\n"
-            echo -e "${pkgs.lib.terminal.blue}Comandos útiles:${pkgs.lib.terminal.normal}"
-            echo -e "  go run .     - Ejecutar aplicación"
-            echo -e "  go test      - Ejecutar tests"
-            echo -e "  air          - Hot reload"
-            echo -e "  golint       - Linting"
-            echo -e "  gopls        - Language server\n"
-          '';
+                             # Configurar .zshrc para persistencia
+               ZSHRC="$HOME/.zshrc"
+               
+               # Crear backup del .zshrc original si existe
+               if [ -f "$ZSHRC" ] && ! grep -q "# Nix Templates Go Dev" "$ZSHRC"; then
+                 cp "$ZSHRC" "$ZSHRC.backup.$(date +%Y%m%d_%H%M%S)"
+               fi
+               
+               # Agregar configuración al .zshrc si no existe
+               if ! grep -q "# Nix Templates Go Dev" "$ZSHRC"; then
+                 cat >> "$ZSHRC" << 'ZSHRC_EOF'
+
+# ========================================
+# Nix Templates Go Dev Configuration
+# ========================================
+
+# Configurar Starship
+export STARSHIP_CONFIG="$HOME/.config/starship.toml"
+
+# Inicializar herramientas
+eval "$(starship init zsh)"
+eval "$(zoxide init zsh)"
+eval "$(direnv hook zsh)"
+
+# Alias generales
+alias ls='eza --icons -lah'
+alias cat='bat'
+alias v='micro'
+alias e='micro'
+alias nano='micro'
+alias rg='rg --json'
+
+# Alias para Go
+alias gb='go build'
+alias gr='go run'
+alias gt='go test'
+alias gtv='go test -v'
+alias gtc='go test -cover'
+alias goc='go clean'
+alias gom='go mod'
+alias gog='go get'
+alias goi='go install'
+alias golint='golangci-lint run'
+alias air='air'
+
+# Configuración específica para Go
+export GOPATH="$HOME/go"
+export PATH="$GOPATH/bin:$PATH"
+export GO111MODULE=on
+export GOPROXY=direct
+
+ZSHRC_EOF
+               fi
+               
+               # Detectar el shell y configurar starship y herramientas
+               if [ -n "$ZSH_VERSION" ]; then
+                 # Configuración para Zsh
+                 eval "$(starship init zsh)"
+                 eval "$(zoxide init zsh)"
+                 eval "$(direnv hook zsh)"
+               elif [ -n "$BASH_VERSION" ]; then
+                 # Configuración para Bash
+                 eval "$(starship init bash)"
+                 eval "$(zoxide init bash)"
+                 eval "$(direnv hook bash)"
+               fi
+               
+               # Cambiar a zsh si está disponible y no estamos ya en zsh
+               if command -v zsh >/dev/null 2>&1 && [ -z "$ZSH_VERSION" ]; then
+                 echo -e "\033[33mCambiando a Zsh para mejor experiencia...\033[0m"
+                 exec zsh
+               fi
+
+               # Alias (para la sesión actual)
+               alias ls='eza --icons -lah'
+               alias cat='bat'
+               alias v='micro'
+               alias e='micro'
+               alias nano='micro'
+               alias rg='rg --json'
+               
+               # Alias para Go (para la sesión actual)
+               alias gb='go build'
+               alias gr='go run'
+               alias gt='go test'
+               alias gtv='go test -v'
+               alias gtc='go test -cover'
+               alias goc='go clean'
+               alias gom='go mod'
+               alias gog='go get'
+               alias goi='go install'
+               alias golint='golangci-lint run'
+               alias air='air'
+
+              # Mensaje de bienvenida
+              echo -e "\n\033[32m¡Bienvenido a tu entorno de desarrollo Go con Nix! 🚀\033[0m"
+              echo -e "Herramientas Go listas: go, gopls, delve, air, golangci-lint y más."
+              echo -e "Terminal mejorada: starship con tema personalizado, zoxide, direnv activados.\n"
+              echo -e "\033[34mComandos útiles:\033[0m"
+              echo -e "  go run .     - Ejecutar aplicación"
+              echo -e "  go test      - Ejecutar tests"
+              echo -e "  air          - Hot reload"
+              echo -e "  golint       - Linting"
+              echo -e "  gopls        - Language server"
+              echo -e "  z <dir>      - Navegación rápida con zoxide\n"
+            '';
+          };
         });
     };
 }
