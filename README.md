@@ -189,12 +189,7 @@ MyTemplates-nix/
 │   └── README.md
 ├── templates/               # Template completo (dev-shell)
 │   └── flake.nix
-├── .github/                 # GitHub Actions
-│   ├── workflows/
-│   │   ├── check-flakes.yml # Verificación de flakes
-│   │   ├── nix-format.yml   # Formateo y validación
-│   │   └── pr-review.yml    # Revisión de PRs
-│   └── dependabot.yml       # Actualizaciones automáticas
+
 ├── scripts/                 # Scripts de desarrollo
 │   └── check-flakes.sh      # Verificación local
 ├── .pre-commit-config.yaml  # Pre-commit hooks
@@ -204,26 +199,7 @@ MyTemplates-nix/
 └── README.md               # Este archivo
 ```
 
-## 🚀 GitHub Actions
 
-Este repositorio incluye GitHub Actions automatizados que se ejecutan en cada push y pull request:
-
-### ✅ Check Nix Flakes
-- Verifica que todos los `flake.nix` sean válidos
-- Prueba la generación de templates
-- Valida la estructura del repositorio
-- Muestra información de los templates disponibles
-
-### 🎨 Format and Validate Nix
-- Verifica el formateo con `nixpkgs-fmt`
-- Valida la sintaxis de todos los archivos `.nix`
-- Detecta problemas comunes en archivos Nix
-
-### 🔍 PR Review
-- Proporciona comentarios automáticos en pull requests
-- Lista los archivos Nix modificados
-- Incluye checklist de verificación
-- Ofrece recursos y ejemplos de testing
 
 ## 🔧 Desarrollo
 

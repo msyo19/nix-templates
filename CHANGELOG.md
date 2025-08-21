@@ -8,7 +8,6 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 ## [Unreleased]
 
 ### Added
-- GitHub Actions para CI/CD automático
 - Script de verificación local de flakes
 - Documentación completa de templates
 - Pre-commit hooks para calidad de código
